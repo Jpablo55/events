@@ -1,20 +1,27 @@
 package com.pablo.events.mapper;
 
+
 import com.pablo.events.dto.request.EventRequest;
 import com.pablo.events.dto.response.EventResponse;
-import com.pablo.events.model.Event;
-import org.mapstruct.BeanMapping;
-import org.mapstruct.Mapper;
-import org.mapstruct.MappingTarget;
-import org.mapstruct.NullValuePropertyMappingStrategy;
+import com.pablo.events.entity.EventEntity;
+import org.mapstruct.*;
+import org.mapstruct.factory.Mappers;
 
-@Mapper(componentModel = "spring")
+@Mapper(
+        componentModel = "spring",
+        unmappedTargetPolicy = ReportingPolicy.IGNORE,
+        nullValuePropertyMappingStrategy = NullValuePropertyMappingStrategy.IGNORE
+)
 public interface EventMapper {
 
-    Event toEntity(EventRequest request);
+    // No INSTANCE cuando usamos componentModel = "spring"
 
-    EventResponse toResponse(Event entity);
+    @Mapping(target = "venue", ignore = true) // lo seteamos en el service
+    EventEntity toEntity(EventRequest request);
+
+    EventResponse toResponse(EventEntity entity);
 
     @BeanMapping(nullValuePropertyMappingStrategy = NullValuePropertyMappingStrategy.IGNORE)
-    void updateFromRequest(EventRequest request, @MappingTarget Event entity);
+    @Mapping(target = "venue", ignore = true)
+    void updateFromRequest(EventRequest request, @MappingTarget EventEntity entity);
 }

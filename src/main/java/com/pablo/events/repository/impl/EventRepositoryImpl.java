@@ -1,46 +1,72 @@
 package com.pablo.events.repository.impl;
 
-import com.pablo.events.model.Event;
-import com.pablo.events.repository.interfaces.EventRepository;
+import com.pablo.events.entity.EventEntity;
+import com.pablo.events.repository.interfaces.DataEventRepository;
+import com.pablo.events.repository.interfaces.IEventRepository;
+import jakarta.persistence.criteria.Join;
+import jakarta.persistence.criteria.JoinType;
+import lombok.RequiredArgsConstructor;
+import org.springframework.data.domain.Page;
+import org.springframework.data.domain.Pageable;
+import org.springframework.data.jpa.domain.Specification;
 import org.springframework.stereotype.Repository;
 
-import java.util.*;
-import java.util.concurrent.ConcurrentHashMap;
-import java.util.concurrent.atomic.AtomicLong;
+import java.time.LocalDate;
+import java.util.Optional;
 
 @Repository
-public class EventRepositoryImpl implements EventRepository {
+@RequiredArgsConstructor
+public class EventRepositoryImpl implements IEventRepository {
 
-    private final Map<Long, Event> storage = new ConcurrentHashMap<>();
-    private final AtomicLong idGenerator = new AtomicLong(1);
+    private final DataEventRepository jpaRepository;
 
     @Override
-    public Event save(Event event) {
-        if (event.getId() == null) {
-            event.setId(idGenerator.getAndIncrement());
+    public EventEntity save(EventEntity event) {
+        return jpaRepository.save(event);
+    }
+
+    @Override
+    public Optional<EventEntity> findById(Long id) {
+        return jpaRepository.findById(id);
+    }
+
+    /**
+     * Construye dinámicamente una Specification y ejecuta findAll(spec, pageable).
+     * Se inicializa la spec con cb.conjunction() (condición siempre verdadera) para evitar null specs.
+     */
+    @Override
+    public Page<EventEntity> findAll(Pageable pageable, String city, LocalDate date) {
+
+        Specification<EventEntity> spec = (root, query, cb) -> cb.conjunction();
+
+        if (city != null && !city.isBlank()) {
+            spec = spec.and((root, query, cb) -> {
+                // hacemos un JOIN con venue y filtramos por su campo 'location'
+                Join<Object, Object> venueJoin = root.join("venue", JoinType.LEFT);
+                return cb.like(cb.lower(venueJoin.get("location")), "%" + city.toLowerCase() + "%");
+            });
         }
-        storage.put(event.getId(), event);
-        return event;
-    }
 
-    @Override
-    public List<Event> findAll() {
-        return new ArrayList<>(storage.values());
-    }
+        if (date != null) {
+            spec = spec.and((root, query, cb) ->
+                    cb.equal(root.get("date"), date));
+        }
 
-    @Override
-    public Optional<Event> findById(Long id) {
-        return Optional.ofNullable(storage.get(id));
+        return jpaRepository.findAll(spec, pageable);
     }
 
     @Override
     public void deleteById(Long id) {
-        storage.remove(id);
+        jpaRepository.deleteById(id);
     }
 
     @Override
-    public boolean existsByNameIgnoreCase(String name) {
-        return storage.values().stream()
-                .anyMatch(e -> e.getName() != null && e.getName().equalsIgnoreCase(name));
+    public boolean existsByName(String name) {
+        return jpaRepository.existsByName(name);
+    }
+
+    @Override
+    public boolean existsByNameAndIdNot(String name, Long id) {
+        return jpaRepository.existsByNameAndIdNot(name, id);
     }
 }
