@@ -1,24 +1,27 @@
 package com.pablo.events.dto.request;
 
 import jakarta.validation.constraints.NotBlank;
+import jakarta.validation.constraints.NotNull;
 import lombok.AllArgsConstructor;
 import lombok.Data;
 import lombok.NoArgsConstructor;
 
+import java.time.LocalDate;
+
 @Data
-@AllArgsConstructor
 @NoArgsConstructor
+@AllArgsConstructor
 public class EventRequest {
     @NotBlank(message = "The event name is required")
     private String name;
 
-    @NotBlank(message = "City is required")
-    private String city;
+    @NotNull(message = "The date is mandatory")
+    private LocalDate date;
+
+    @NotNull(message = "Venue ID is required")
+    private Long idVenue;
 
     private String category;
-
-    @NotBlank(message = "Start date is required")
-    private String startDate;
-
+    private String city;
     private String description;
 }

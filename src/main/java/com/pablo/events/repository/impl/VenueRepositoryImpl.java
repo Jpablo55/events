@@ -1,46 +1,43 @@
 package com.pablo.events.repository.impl;
 
-import com.pablo.events.model.Venue;
-import com.pablo.events.repository.interfaces.VenueRepository;
+import com.pablo.events.entity.VenueEntity;
+import com.pablo.events.repository.interfaces.DataVenueRepository;
+import com.pablo.events.repository.interfaces.IVenueRepository;
+import lombok.RequiredArgsConstructor;
 import org.springframework.stereotype.Repository;
 
-import java.util.*;
-import java.util.concurrent.ConcurrentHashMap;
-import java.util.concurrent.atomic.AtomicLong;
+import java.util.List;
+import java.util.Optional;
 
 @Repository
-public class VenueRepositoryImpl implements VenueRepository {
+@RequiredArgsConstructor
+public class VenueRepositoryImpl implements IVenueRepository {
 
-    private final Map<Long, Venue> storage = new ConcurrentHashMap<>();
-    private final AtomicLong idGenerator = new AtomicLong(1);
+    private final DataVenueRepository jpaRepository;
 
     @Override
-    public Venue save(Venue venue) {
-        if (venue.getId() == null) {
-            venue.setId(idGenerator.getAndIncrement());
-        }
-        storage.put(venue.getId(), venue);
-        return venue;
+    public VenueEntity save(VenueEntity venue) {
+        return jpaRepository.save(venue);
     }
 
     @Override
-    public List<Venue> findAll() {
-        return new ArrayList<>(storage.values());
+    public Optional<VenueEntity> findById(Long id) {
+        return jpaRepository.findById(id);
     }
 
     @Override
-    public Optional<Venue> findById(Long id) {
-        return Optional.ofNullable(storage.get(id));
+    public List<VenueEntity> findAll() {
+        return jpaRepository.findAll();
     }
 
     @Override
     public void deleteById(Long id) {
-        storage.remove(id);
+        jpaRepository.deleteById(id);
     }
 
     @Override
     public boolean existsByNameIgnoreCase(String name) {
-        return storage.values().stream()
-                .anyMatch(v -> v.getName() != null && v.getName().equalsIgnoreCase(name));
+        return jpaRepository.existsByNameIgnoreCase(name);
     }
 }
+
