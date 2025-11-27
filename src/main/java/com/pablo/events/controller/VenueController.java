@@ -5,6 +5,7 @@ package com.pablo.events.controller;
 import com.pablo.events.dto.request.VenueRequest;
 import com.pablo.events.dto.response.VenueResponse;
 import com.pablo.events.service.interfaces.IVenueService;
+import jakarta.validation.Valid;
 import lombok.RequiredArgsConstructor;
 import org.springframework.web.bind.annotation.*;
 
@@ -18,7 +19,7 @@ public class VenueController {
     private final IVenueService venueService;
 
     @PostMapping
-    public VenueResponse create(@RequestBody VenueRequest request) {
+    public VenueResponse create(@Valid @RequestBody VenueRequest request) {
         return venueService.create(request);
     }
 
@@ -33,7 +34,7 @@ public class VenueController {
     }
 
     @PutMapping("/{id}")
-    public VenueResponse update(@PathVariable Long id, @RequestBody VenueRequest request) {
+    public VenueResponse update(@PathVariable Long id, @Valid@RequestBody VenueRequest request) {
         return venueService.update(id, request);
     }
 

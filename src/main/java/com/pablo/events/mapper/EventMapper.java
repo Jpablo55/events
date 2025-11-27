@@ -5,18 +5,15 @@ import com.pablo.events.dto.request.EventRequest;
 import com.pablo.events.dto.response.EventResponse;
 import com.pablo.events.entity.EventEntity;
 import org.mapstruct.*;
-import org.mapstruct.factory.Mappers;
 
 @Mapper(
         componentModel = "spring",
+        uses = {VenueMapper.class},
         unmappedTargetPolicy = ReportingPolicy.IGNORE,
         nullValuePropertyMappingStrategy = NullValuePropertyMappingStrategy.IGNORE
 )
 public interface EventMapper {
-
-    // No INSTANCE cuando usamos componentModel = "spring"
-
-    @Mapping(target = "venue", ignore = true) // lo seteamos en el service
+    @Mapping(target = "venue", ignore = true)
     EventEntity toEntity(EventRequest request);
 
     EventResponse toResponse(EventEntity entity);
@@ -25,3 +22,4 @@ public interface EventMapper {
     @Mapping(target = "venue", ignore = true)
     void updateFromRequest(EventRequest request, @MappingTarget EventEntity entity);
 }
+
