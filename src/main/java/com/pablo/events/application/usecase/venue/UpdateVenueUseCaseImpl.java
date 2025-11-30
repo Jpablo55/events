@@ -30,7 +30,7 @@ public class UpdateVenueUseCaseImpl implements UpdateVenueUseCase {
         }
 
         if (venue.getName() != null) existing.setName(venue.getName());
-        if (venue.getLocation() != null) existing.setLocation(venue.getLocation());
+        if (venue.getCity() != null) existing.setCity(venue.getCity());
 
         return repository.save(existing);
     }

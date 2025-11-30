@@ -20,6 +20,7 @@ public class GetAllEventsUseCaseImpl implements GetAllEventsUseCase {
     @Override
     @Transactional(readOnly = true)
     public Page<Event> handle(String city, LocalDate date, Pageable pageable) {
-        return repository.findAllByFilters(city, date, pageable);
+        // Tratamos `date` como dateFrom (>= date). dateTo, venueId y category quedan null por ahora.
+        return repository.findAllByFilters(city, date, null, null, null, pageable);
     }
 }

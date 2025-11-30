@@ -9,5 +9,5 @@ import lombok.*;
 public class VenueResponse {
     private Long id;
     private String name;
-    private String location;
+    private String city;
 }

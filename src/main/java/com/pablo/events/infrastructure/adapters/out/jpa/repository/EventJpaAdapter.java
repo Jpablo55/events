@@ -28,11 +28,9 @@ public class EventJpaAdapter implements EventRepositoryPort {
     public Event save(Event event) {
         EventEntity entity = mapper.toEntity(event);
 
-        // Si el domain trae idVenue, asociamos la entidad VenueEntity (sólo si existe)
         if (event.getIdVenue() != null) {
             Optional<VenueEntity> maybeVenue = venueJpa.findById(event.getIdVenue());
             maybeVenue.ifPresent(entity::setVenue);
-            // Si prefieres lanzar error cuando no existe el venue, hazlo aquí o en UseCase (recomendado en UseCase).
         }
 
         EventEntity saved = jpa.save(entity);
@@ -45,8 +43,13 @@ public class EventJpaAdapter implements EventRepositoryPort {
     }
 
     @Override
-    public Page<Event> findAllByFilters(String city, LocalDate date, Pageable pageable) {
-        var spec = com.pablo.events.infrastructure.adapters.out.jpa.spec.EventSpecifications.build(city, date);
+    public Page<Event> findAllByFilters(String city,
+                                        LocalDate dateFrom,
+                                        LocalDate dateTo,
+                                        Long venueId,
+                                        String category,
+                                        Pageable pageable) {
+        var spec = EventSpecifications.build(city, dateFrom, dateTo, venueId, category);
         return jpa.findAll(spec, pageable).map(mapper::toDomain);
     }
 
@@ -64,4 +67,9 @@ public class EventJpaAdapter implements EventRepositoryPort {
     public boolean existsByNameAndIdNot(String name, Long id) {
         return jpa.existsByNameAndIdNot(name, id);
     }
+    @Override
+    public long countByVenueId(Long venueId) {
+        return jpa.countByVenue_Id(venueId);
+    }
+
 }
