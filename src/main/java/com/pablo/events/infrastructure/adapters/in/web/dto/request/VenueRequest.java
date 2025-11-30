@@ -11,6 +11,6 @@ public class VenueRequest {
     @NotBlank(message = "Venue name is required")
     private String name;
 
-    @NotBlank(message = "Location is required")
-    private String location;
+    @NotBlank(message = "City is required")
+    private String city;
 }

@@ -11,23 +11,38 @@ public final class EventSpecifications {
 
     private EventSpecifications() {}
 
-    public static Specification<EventEntity> build(String city, LocalDate date) {
-        return (root, query, cb) -> {
-            // predicado inicial (TRUE)
-            var predicate = cb.conjunction();
+    public static Specification<EventEntity> build(String city,
+                                                   LocalDate dateFrom,
+                                                   LocalDate dateTo,
+                                                   Long venueId,
+                                                   String category) {
+        Specification<EventEntity> spec = (root, query, cb) -> cb.conjunction();
 
-            if (city != null && !city.isBlank()) {
-                // join con venue y filtro por location (case-insensitive)
-                Join<Object, Object> venueJoin = root.join("venue", JoinType.LEFT);
-                predicate = cb.and(predicate,
-                        cb.like(cb.lower(venueJoin.get("location")), "%" + city.toLowerCase() + "%"));
-            }
+        if (city != null && !city.isBlank()) {
+            spec = spec.and((root, query, cb) ->
+                    cb.like(cb.lower(root.get("city")), "%" + city.toLowerCase() + "%"));
+        }
 
-            if (date != null) {
-                predicate = cb.and(predicate, cb.equal(root.get("date"), date));
-            }
+        if (dateFrom != null) {
+            spec = spec.and((root, query, cb) ->
+                    cb.greaterThanOrEqualTo(root.get("date"), dateFrom));
+        }
 
-            return predicate;
-        };
+        if (dateTo != null) {
+            spec = spec.and((root, query, cb) ->
+                    cb.lessThanOrEqualTo(root.get("date"), dateTo));
+        }
+
+        if (venueId != null) {
+            spec = spec.and((root, query, cb) ->
+                    cb.equal(root.get("venue").get("id"), venueId));
+        }
+
+        if (category != null && !category.isBlank()) {
+            spec = spec.and((root, query, cb) ->
+                    cb.equal(cb.lower(root.get("category")), category.toLowerCase()));
+        }
+
+        return spec;
     }
 }

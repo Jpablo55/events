@@ -1,0 +1,16 @@
+CREATE TABLE venues (
+    id BIGINT AUTO_INCREMENT PRIMARY KEY,
+    name VARCHAR(255) NOT NULL UNIQUE,
+    city VARCHAR(255) NOT NULL
+);
+
+CREATE TABLE events (
+    id BIGINT AUTO_INCREMENT PRIMARY KEY,
+    name VARCHAR(255) NOT NULL UNIQUE,
+    date DATE NOT NULL,
+    venue_id BIGINT NOT NULL,
+    category VARCHAR(255),
+    city VARCHAR(255),
+    description VARCHAR(1000),
+    CONSTRAINT fk_event_venue FOREIGN KEY (venue_id) REFERENCES venues(id)
+);
